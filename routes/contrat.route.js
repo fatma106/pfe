@@ -1,9 +1,9 @@
 const express = require("express")
 const router = express.Router()
-
+const {authorizeRoles} = require("../middleware/authorizeRoles")
 const Contrat = require("../modules/contrat")
-
-router.get("/", async (req,res)=>{
+const verifyToken = require("../middleware/auth");
+router.get("/",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
   try{
     const contrats = await Contrat.find()
       .populate("assure")
@@ -17,7 +17,7 @@ router.get("/", async (req,res)=>{
 })
 
 // ajouter contrat
-router.post("/", async (req,res)=>{
+router.post("/",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
   try{
     const contrat = new Contrat(req.body)
     const saved = await contrat.save()
@@ -29,7 +29,7 @@ router.post("/", async (req,res)=>{
 })
 
 
-router.get("/:contratId", async (req,res)=>{
+router.get("/:contratId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
   try{
     const contrat = await Contrat.findById(req.params.contratId)
       .populate("assure")
@@ -43,7 +43,7 @@ router.get("/:contratId", async (req,res)=>{
 })
 
 
-router.put("/:contratId", async (req,res)=>{
+router.put("/:contratId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
   try{
     const contrat = await Contrat.findByIdAndUpdate(
       req.params.contratId,
@@ -58,7 +58,7 @@ router.put("/:contratId", async (req,res)=>{
 })
 
 
-router.delete("/:contratId", async (req,res)=>{
+router.delete("/:contratId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
   try{
     await Contrat.findByIdAndDelete(req.params.contratId)
     res.json({message:"Contrat supprimé"})

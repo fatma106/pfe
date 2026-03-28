@@ -1,10 +1,10 @@
 const express = require("express");
 const router = express.Router();
-
+const {authorizeRoles} = require("../middleware/authorizeRoles")
 const Assure = require("../modules/assuree");
-
+const verifyToken = require("../middleware/auth");
 // récupérer tous les assurés
-router.get("/", async (req, res) => {
+router.get("/",verifyToken,authorizeRoles("AGENT_ASSURANCE") ,async (req, res) => {
   try {
     const assures = await Assure.find();
     res.json(assures);
@@ -14,7 +14,7 @@ router.get("/", async (req, res) => {
 });
 
 // ajouter un assuré
-router.post("/", async (req, res) => {
+router.post("/",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req, res) => {
   try {
     const assure = new Assure(req.body);
     const saved = await assure.save();
@@ -25,7 +25,7 @@ router.post("/", async (req, res) => {
 });
 
 // récupérer par id
-router.get("/:assureeId", async (req, res) => {
+router.get("/:assureeId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req, res) => {
   try {
     const assure = await Assure.findById(req.params.assureeId);
     res.json(assure);
@@ -35,7 +35,7 @@ router.get("/:assureeId", async (req, res) => {
 });
 
 // modifier
-router.put("/:assureeId", async (req, res) => {
+router.put("/:assureeId", verifyToken,authorizeRoles("AGENT_ASSURANCE") ,async (req, res) => {
   try {
     const assure = await Assure.findByIdAndUpdate(
       req.params.assureeId,
@@ -49,7 +49,7 @@ router.put("/:assureeId", async (req, res) => {
 });
 
 // supprimer
-router.delete("/:assureeId", async (req, res) => {
+router.delete("/:assureeId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req, res) => {
   try {
     await Assure.findByIdAndDelete(req.params.assureeId);
     res.json({ message: "Assuré supprimé" });

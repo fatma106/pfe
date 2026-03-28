@@ -1,10 +1,10 @@
 const express = require("express")
 const router = express.Router()
-
+const {authorizeRoles} = require("../middleware/authorizeRoles")
 const Vehicule = require("../modules/vehicule")
-
+const verifyToken = require("../middleware/auth");
 // récupérer tous les véhicules
-router.get("/", async (req,res)=>{
+router.get("/",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
     try{
         const vehicules = await Vehicule.find().populate("assure")
         res.json(vehicules)
@@ -15,7 +15,7 @@ router.get("/", async (req,res)=>{
 })
 
 // ajouter véhicule
-router.post("/", async (req,res)=>{
+router.post("/",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
     try{
         const vehicule = new Vehicule(req.body)
         const saved = await vehicule.save()
@@ -27,7 +27,7 @@ router.post("/", async (req,res)=>{
 })
 
 // récupérer véhicule par id
-router.get("/:vehiculeId", async (req,res)=>{
+router.get("/:vehiculeId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
     try{
         const vehicule = await Vehicule.findById(req.params.vehiculeId).populate("assure")
         res.json(vehicule)
@@ -38,7 +38,7 @@ router.get("/:vehiculeId", async (req,res)=>{
 })
 
 // modifier véhicule
-router.put("/:vehiculeId", async (req,res)=>{
+router.put("/:vehiculeId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
     try{
         const vehicule = await Vehicule.findByIdAndUpdate(
             req.params.vehiculeId,
@@ -53,7 +53,7 @@ router.put("/:vehiculeId", async (req,res)=>{
 })
 
 // supprimer véhicule
-router.delete("/:vehiculeId", async (req,res)=>{
+router.delete("/:vehiculeId",verifyToken,authorizeRoles("AGENT_ASSURANCE") , async (req,res)=>{
     try{
         await Vehicule.findByIdAndDelete(req.params.vehiculeId)
         res.json({message:"Vehicule supprimé"})
